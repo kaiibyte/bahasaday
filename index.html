@@ -35,7 +35,7 @@ const lessons=[
 {w:"Satu",p:"SAH-too",m:"One",tip:"Short and simple: satu.",reps:3},{w:"Dua",p:"DOO-ah",m:"Two",tip:"Two clear vowel sounds: du-a.",reps:3},{w:"Tiga",p:"TEE-gah",m:"Three",tip:"The G is hard, like in “go”.",reps:3},{w:"Empat",p:"UHM-paht",m:"Four",tip:"Start with a relaxed “uhm”.",reps:3},{w:"Lima",p:"LEE-mah",m:"Five",tip:"Two syllables: li-ma.",reps:3},{w:"Enam",p:"UH-nahm",m:"Six",tip:"Keep it light and smooth.",reps:3},{w:"Tujuh",p:"TOO-jooh",m:"Seven",tip:"The J sounds like the J in “jam”.",reps:3},{w:"Delapan",p:"duh-LAH-pahn",m:"Eight",tip:"Three syllables: de-la-pan.",reps:3},{w:"Sembilan",p:"sem-BEE-lahn",m:"Nine",tip:"Stress the middle syllable gently.",reps:3},{w:"Sepuluh",p:"suh-POO-looh",m:"Ten",tip:"Three syllables: se-pu-luh.",reps:3}],quiz:[["What is “tiga”?",["Two","Three","Four"],"Three"],["How do you say “ten”?",["Sepuluh","Sembilan","Tujuh"],"Sepuluh"],["What is “lima”?",["Five","Six","Eight"],"Five"]]}
 ];
 let data={xp:0,completed:[],lastDay:null,streak:0};
-try{data={...data,...JSON.parse(localStorage.getItem("bahasaday-v1")||"{}")}}catch(e){}
+try{data={...data,...JSON.parse(localStorage.getItem("bahasaday-v1")||"{}")}}catch(e){}\nif(data.lastDay && data.lastDay!==dayKey() && data.lastDay!==yesterdayKey()) data.streak=0;
 let lessonIndex=Math.min(data.completed.length,lessons.length-1),step=0,itemIndex=0,quizIndex=0,quizCorrect=0,repDone=0,selected=false,mode="learn";
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("bahasaday-v1",JSON.stringify(data));renderStats()}
