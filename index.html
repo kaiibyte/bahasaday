@@ -42,7 +42,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;bac
 <script>
 const $=id=>document.getElementById(id);
 const screens=["home","loading","game","result"];
-let questions=[],round=0,you=0,bot=0,youCorrect=0,botCorrect=0,answered=false,timerId=null,remaining=15,roundStarted=0,botPick=-1,settings={},wins=0,losses=0;
+let questions=[],round=0,you=0,bot=0,youCorrect=0,botCorrect=0,answered=false,userPick=undefined,botReady=false,timerId=null,remaining=15,roundStarted=0,botPick=-1,settings={},wins=0,losses=0;
 try{wins=+(localStorage.getItem("trivia-duel-wins")||0);losses=+(localStorage.getItem("trivia-duel-losses")||0)}catch(e){}
 function records(){$("recordChip").textContent="W "+wins+" · L "+losses}
 function show(id){screens.forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"})}
@@ -72,16 +72,16 @@ function botDelay(){return settings.skill==="casual"?[5000,9500]:settings.skill=
 function chooseBot(q){
  const [lo,hi]=botDelay();const delay=lo+Math.random()*(hi-lo);
  setTimeout(()=>{
- if(answered)return;
  const correctChance=botChance()+(q.difficulty==="easy"?.10:q.difficulty==="hard"?-.10:0);
  botPick=Math.random()<correctChance?q.choices.indexOf(q.correct):Math.floor(Math.random()*q.choices.length);
- $("aiState").textContent="Answer locked";
- $("botBubble").textContent="Trivia AI has locked in an answer. Your move.";
+ botReady=true;$("aiState").textContent="Answer locked";
+ $("botBubble").textContent="Trivia AI has locked in an answer.";
+ if(userPick!==undefined)finishRound();
  },delay);
 }
 function playRound(){
  if(round>=10){finish();return}
- answered=false;botPick=-1;remaining=15;roundStarted=Date.now();
+ answered=false;userPick=undefined;botReady=false;botPick=-1;document.querySelectorAll(".next-round").forEach(n=>n.remove());remaining=15;roundStarted=Date.now();
  const q=questions[round];show("game");
  $("roundLabel").textContent="ROUND "+String(round+1).padStart(2,"0")+" / 10";
  $("question").textContent=q.question;
@@ -99,10 +99,17 @@ function playRound(){
  chooseBot(q);
  timerId=setInterval(()=>{remaining=Math.max(0,15-(Date.now()-roundStarted)/1000);$("timer").textContent=remaining.toFixed(1)+"s";$("timerBar").style.width=(remaining/15*100)+"%";if(remaining<=0)resolve(null)},100);
 }
-function submitAnswer(i){if(answered)return;resolve(i)}
+function submitAnswer(i){if(userPick!==undefined||answered)return;resolve(i)}
 function resolve(i){
- if(answered)return;answered=true;clearInterval(timerId);
- const q=questions[round],correct=i!==null&&q.choices[i]===q.correct;
+ if(userPick!==undefined||answered)return;userPick=i;clearInterval(timerId);
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+ $("youState").textContent=i===null?"Time ran out":"Answer locked";
+ $("botBubble").textContent=botReady?"Both answers are locked.":"Your answer is locked. Waiting for the AI to finish thinking…";
+ if(botReady)finishRound();
+}
+function finishRound(){
+ if(answered)return;answered=true;
+ const i=userPick,q=questions[round],correct=i!==null&&q.choices[i]===q.correct;
  if(correct){youCorrect++;you+=Math.round(500+remaining/15*500)}
  if(botPick===q.choices.indexOf(q.correct)){botCorrect++;bot+=Math.round(500+(settings.skill==="expert"?250:settings.skill==="balanced"?180:100))}
  $("youState").textContent=i===null?"Time ran out":correct?"Correct answer":"Incorrect answer";
@@ -116,7 +123,7 @@ function resolve(i){
  $("yourCorrect").textContent=youCorrect;$("botCorrect").textContent=botCorrect;
  $("youBar").style.width=(you/10000*100)+"%";$("aiBar").style.width=(bot/10000*100)+"%";
  $("timer").textContent="ANSWERED";
- const next=document.createElement("button");next.className="btn primary";next.style.width="100%";next.style.marginTop="14px";next.textContent=round===9?"See match result":"Next question";next.onclick=()=>{round++;playRound()};$("answers").after(next);
+ const next=document.createElement("button");next.className="btn primary next-round";next.style.width="100%";next.style.marginTop="14px";next.textContent=round===9?"See match result":"Next question";next.onclick=()=>{round++;playRound()};$("answers").after(next);
 }
 function finish(){
  show("result");const won=you>bot,tied=you===bot;
