@@ -63,8 +63,19 @@ async function getQuestions(){
 async function start(){
  settings={category:$("category").value,difficulty:$("difficulty").value,skill:$("skill").value};
  $("homeError").classList.add("hidden");show("loading");$("retryLoad").classList.add("hidden");
- try{questions=await getQuestions();round=0;you=0;bot=0;youCorrect=0;botCorrect=0;playRound()}
- catch(e){$("loadError").textContent=e.message;$("retryLoad").classList.remove("hidden")}
+ try{
+  const key="trivia-duel-pool-"+(settings.category||"all")+"-"+settings.difficulty;
+  let pool=[];try{pool=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+  if(!Array.isArray(pool))pool=[];
+  if(pool.length<10){
+   const fresh=await getQuestions(),seen=new Set(pool.map(q=>q.question));
+   pool.push(...fresh.filter(q=>!seen.has(q.question)));
+  }
+  if(pool.length<10)throw new Error("Not enough new questions are available. Try a different topic.");
+  questions=pool.splice(0,10);
+  try{localStorage.setItem(key,JSON.stringify(pool))}catch(e){}
+  round=0;you=0;bot=0;youCorrect=0;botCorrect=0;playRound()
+ }catch(e){$("loadError").textContent=e.message;$("retryLoad").classList.remove("hidden")}
 }
 $("retryLoad").onclick=start;$("start").onclick=start;
 function botChance(){return settings.skill==="casual"?.57:settings.skill==="expert"?.91:.76}
