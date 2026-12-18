@@ -49,7 +49,7 @@ let questions=[],round=0,you=0,bot=0,youCorrect=0,botCorrect=0,answered=false,us
 try{wins=+(localStorage.getItem("trivia-duel-wins")||0);losses=+(localStorage.getItem("trivia-duel-losses")||0)}catch(e){}
 function records(){$("recordChip").textContent="W "+wins+" · L "+losses}
 function show(id){screens.forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"})}
-function clean(s){let decoded=String(s??"");try{decoded=decodeURIComponent(decoded)}catch(e){}const t=document.createElement("textarea");t.innerHTML=decoded;return t.value}
+function clean(s){let decoded=String(s??"");for(let i=0;i<4;i++){try{const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next}catch(e){break}}const t=document.createElement("textarea");t.innerHTML=decoded;return t.value}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function categoryName(){return $("category").selectedOptions[0].textContent}
 async function getQuestions(){
